@@ -11,6 +11,10 @@ Dashboard web para consultar **personagens** e **episódios** da série *Rick an
 
 ---
 
+## Demonstração
+
+![Dashboard Rick and Morty](docs/screenshots/dashboard.png)
+
 ## Sumário
 
 1. [Objetivo da aplicação](#objetivo-da-aplicação)
