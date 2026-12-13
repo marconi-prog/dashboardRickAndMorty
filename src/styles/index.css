@@ -1,0 +1,203 @@
+@import 'tailwindcss';
+
+/* ------------------------------------------------------------------ */
+/* Tokens de design                                                    */
+/* ------------------------------------------------------------------ */
+@theme {
+  --font-sans: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Espaço profundo: base índigo em vez de preto neutro */
+  --color-void: #0f1429;
+  --color-void-deep: #0a0e1f;
+  --color-panel: #161d39;
+  --color-panel-raised: #1e2749;
+  --color-line: #2a3461;
+  --color-line-strong: #3b4782;
+
+  /* Texto */
+  --color-ink: #e8ecfa;
+  --color-mist: #a3add0;
+  --color-haze: #7783ad;
+
+  /* Cores do universo da série */
+  --color-portal: #97ce4c; /* portal verde */
+  --color-portal-glow: #c8f56a;
+  --color-portal-deep: #3f7a1c;
+  --color-rick: #9fe3f5; /* cabelo do Rick */
+  --color-morty: #f4db5e; /* camiseta do Morty */
+  --color-flesh: #f27a6f; /* status "morto" e erros */
+
+  --radius-card: 1.125rem;
+  --radius-panel: 1.5rem;
+
+  --ease-out-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  --animate-enter: enter 420ms var(--ease-out-soft) both;
+  --animate-fade: fade 300ms ease-out both;
+
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Base                                                                */
+/* ------------------------------------------------------------------ */
+@layer base {
+  html {
+    color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
+    scrollbar-color: var(--color-line-strong) var(--color-void-deep);
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--color-void);
+    background-image:
+      radial-gradient(60rem 40rem at 100% -10%, rgb(151 206 76 / 0.09), transparent 60%),
+      radial-gradient(50rem 36rem at -10% 110%, rgb(159 227 245 / 0.06), transparent 60%);
+    background-attachment: fixed;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-optical-sizing: auto;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background: rgb(151 206 76 / 0.35);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-portal-glow);
+    outline-offset: 3px;
+  }
+
+  input::placeholder {
+    color: var(--color-haze);
+    opacity: 1;
+  }
+
+  /* Ícone de "limpar" nativo do input search duplicaria o nosso botão. */
+  input[type='search']::-webkit-search-cancel-button {
+    appearance: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Portal: o elemento de identidade da interface                        */
+/* ------------------------------------------------------------------ */
+@layer components {
+  .portal {
+    position: relative;
+    aspect-ratio: 1;
+    border-radius: 9999px;
+    isolation: isolate;
+  }
+
+  /* Brilho estático atrás do portal (não é recalculado durante a rotação). */
+  .portal::before {
+    content: '';
+    position: absolute;
+    inset: -22%;
+    z-index: -1;
+    border-radius: inherit;
+    background: radial-gradient(circle, rgb(151 206 76 / 0.42) 0%, rgb(151 206 76 / 0.12) 45%, transparent 70%);
+  }
+
+  .portal-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    animation: portal-spin var(--portal-speed, 24s) linear infinite;
+    will-change: transform;
+  }
+
+  .portal-core {
+    position: absolute;
+    inset: 32%;
+    border-radius: inherit;
+    background: radial-gradient(circle, rgb(255 255 245 / 0.9) 0%, rgb(220 251 146 / 0.45) 45%, transparent 72%);
+    animation: portal-breathe 5s ease-in-out infinite;
+  }
+
+  @keyframes portal-spin {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+
+  @keyframes portal-breathe {
+    0%,
+    100% {
+      transform: scale(0.9);
+      opacity: 0.8;
+    }
+    50% {
+      transform: scale(1.08);
+      opacity: 1;
+    }
+  }
+
+  /* Brilho de carregamento usado nos skeletons */
+  .shimmer {
+    background: linear-gradient(
+      100deg,
+      var(--color-panel-raised) 20%,
+      color-mix(in oklab, var(--color-panel-raised), var(--color-mist) 12%) 40%,
+      var(--color-panel-raised) 60%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.4s linear infinite;
+  }
+
+  @keyframes shimmer {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: -100% 0;
+    }
+  }
+
+  /* Títulos de página: largura condensada do eixo wdth da fonte */
+  .display-title {
+    font-stretch: 78%;
+    font-weight: 760;
+    letter-spacing: -0.025em;
+    line-height: 0.95;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Movimento reduzido                                                   */
+/* ------------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
