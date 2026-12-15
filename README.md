@@ -1,401 +1,397 @@
-# dashboardRickAndMorty
+# Rick and Morty Dashboard
 
-Dashboard web para consultar **personagens** e **episódios** da série *Rick and Morty*, consumindo em tempo real a API pública [The Rick and Morty API](https://rickandmortyapi.com/documentation).
+Dashboard web desenvolvido para explorar personagens e episódios da série *Rick and Morty*, consumindo dados em tempo real da [The Rick and Morty API](https://rickandmortyapi.com/documentation).
 
 ## Identificação
 
-| Campo           | Valor                              |
-| --------------- | ---------------------------------- |
-| Nome completo   | Marconi Farias                     |
-| Matrícula       | **01783919**   |
+| Campo | Informação |
+|---|---|
+| Projeto | Rick and Morty Dashboard |
+| Desenvolvedor | Marconi Farias |
+| Matrícula | 01783919 |
+| Repositório | [GitHub](https://github.com/marconi-prog/dashboardRickAndMorty) |
 
 ---
 
 ## Demonstração
 
-![Dashboard Rick and Morty](docs/screenshots/dashboard.png)
+![Rick and Morty Dashboard](docs/screenshots/dashboard.png)
 
 ## Sumário
 
-1. [Objetivo da aplicação](#objetivo-da-aplicação)
-2. [Funcionalidades](#funcionalidades)
-3. [Tecnologias utilizadas e versões](#tecnologias-utilizadas-e-versões)
-4. [Requisitos de ambiente](#requisitos-de-ambiente)
-5. [Sistemas operacionais compatíveis](#sistemas-operacionais-compatíveis)
-6. [Pré-requisitos de instalação](#pré-requisitos-de-instalação)
-7. [Como clonar o repositório](#como-clonar-o-repositório)
-8. [Como instalar as dependências](#como-instalar-as-dependências)
-9. [Como executar a aplicação](#como-executar-a-aplicação)
-10. [Endereço e porta local](#endereço-e-porta-local)
-11. [API utilizada](#api-utilizada)
-12. [Endpoints consumidos](#endpoints-consumidos)
-13. [Necessidade de internet](#necessidade-de-internet)
-14. [Instruções completas para executar em outro computador](#instruções-completas-para-executar-em-outro-computador)
-15. [Scripts disponíveis](#scripts-disponíveis)
-16. [Estrutura do projeto](#estrutura-do-projeto)
-17. [Solução de problemas](#solução-de-problemas)
-18. [Limitações conhecidas](#limitações-conhecidas)
-19. [Licença](#licença)
+1. Objetivo da aplicação
+2. Funcionalidades
+3. Tecnologias utilizadas
+4. Requisitos de ambiente
+5. Sistemas operacionais compatíveis
+6. Ferramentas necessárias
+7. Clonagem do repositório
+8. Instalação das dependências
+9. Inicialização da aplicação
+10. Endereço e porta local
+11. API utilizada
+12. Endpoints consumidos
+13. Necessidade de conexão com a internet
+14. Execução em outro computador
+15. Scripts disponíveis
+16. Estrutura do projeto
+17. Solução de problemas
+18. Limitações conhecidas
+19. Licença
 
 ---
 
-## Objetivo da aplicação
+## 1. Objetivo da aplicação
 
-Oferecer uma interface rápida, responsiva e em tema escuro para explorar o universo de *Rick and Morty*:
+O projeto tem como objetivo disponibilizar uma interface web responsiva e intuitiva para consultar informações do universo de *Rick and Morty*.
 
-- consultar os **826 personagens** catalogados pela API, com busca por nome e filtros por status, espécie e gênero;
-- consultar os **51 episódios**, com busca por nome ou pelo código do episódio (por exemplo, `S01E01`);
-- navegar entre personagens e episódios: cada personagem lista os episódios em que aparece e cada episódio lista o seu elenco.
+A aplicação permite explorar personagens e episódios, realizar pesquisas, aplicar filtros e visualizar informações detalhadas.
 
-Todos os dados exibidos vêm diretamente da API. Não há backend próprio, banco de dados nem dados simulados.
+Os dados são obtidos diretamente da API pública, sem necessidade de backend próprio ou banco de dados.
 
-## Funcionalidades
+## 2. Funcionalidades
 
-### Tela de personagens (`/personagens`)
+### Personagens
 
-- Card de cada personagem com **imagem, nome, status, espécie, gênero, origem e localização atual**.
-- **Pesquisa por nome** com espera de 400 ms após a digitação, para não disparar uma requisição a cada tecla.
-- **Filtros por status** (vivo, morto, desconhecido), **espécie** e **gênero**, combináveis entre si e com a busca.
-- **Paginação real** baseada nos metadados `info.next` e `info.prev` da API (veja [Como a paginação funciona](#como-a-paginação-funciona)).
-- Estados de **carregamento** (esqueleto animado dos cards), **sem resultados** e **erro**, com botão para tentar novamente.
-- **Detalhe do personagem** em página própria (`/personagens/:id`), com todos os atributos e a lista de episódios em que aparece.
+- Listagem de personagens.
+- Exibição de imagens e informações.
+- Pesquisa por nome.
+- Filtros por status, espécie e gênero.
+- Paginação integrada à API.
+- Visualização detalhada de cada personagem.
+- Consulta dos episódios em que cada personagem aparece.
 
-### Tela de episódios (`/episodios`)
+### Episódios
 
-- Cada linha exibe **nome, código (ex.: S01E01), data de exibição, temporada e número do episódio**.
-- A **temporada** e o **número** são extraídos do código devolvido pela API (`S03E07` → temporada 3, episódio 7).
-- **Pesquisa por nome** e **filtro por código**, usando os parâmetros `name` e `episode` da API. O código aceita trechos: `S02` lista a temporada 2 inteira, `E01` lista o primeiro episódio de cada temporada, `S03E07` encontra um episódio específico.
-- Paginação real, carregamento, estado sem resultados e tratamento de erros.
-- **Detalhe do episódio** (`/episodios/:id`) com o elenco completo.
+- Listagem de episódios.
+- Exibição de nome, código e data de exibição.
+- Pesquisa por nome.
+- Filtros por código do episódio.
+- Paginação.
+- Visualização detalhada dos episódios.
+- Consulta dos personagens presentes em cada episódio.
 
-### Comportamentos gerais
+### Recursos adicionais
 
-- Filtros e página ficam na URL (`/personagens?status=Alive&page=2`): é possível recarregar a página, compartilhar o link e usar os botões voltar/avançar do navegador.
-- Ao voltar de um detalhe, a listagem reabre com os mesmos filtros e a mesma página.
-- Respostas da API ficam em cache por 5 minutos (TanStack Query), evitando requisições repetidas.
-- Falhas temporárias são repetidas automaticamente (até 3 novas tentativas, com espera de 1 s, 2 s e 4 s).
-- Layout responsivo: barra lateral em telas grandes, cabeçalho com abas em tablets e celulares.
-- Tema escuro por padrão, foco visível para navegação por teclado e respeito à preferência de movimento reduzido do sistema.
-- Página "não encontrada" para endereços inexistentes e para personagens/episódios com id inválido.
+- Interface responsiva.
+- Tema escuro.
+- Navegação por rotas.
+- Cache de requisições.
+- Tratamento de erros.
+- Indicadores de carregamento.
+- Persistência dos filtros na URL.
 
-### Como a paginação funciona
+## 3. Tecnologias utilizadas
 
-A API devolve, em toda listagem, o objeto:
+| Tecnologia | Versão | Finalidade |
+|---|---|---|
+| React | 19.3.1 | Construção da interface |
+| React DOM | 19.3.1 | Renderização da aplicação |
+| TypeScript | 6.0.3 | Tipagem estática |
+| Vite | 8.4.2 | Servidor e build |
+| Tailwind CSS | 4.3.5 | Estilização |
+| React Router | 7.18.7 | Gerenciamento de rotas |
+| TanStack Query | 5.108.7 | Requisições e cache |
+| Lucide React | 1.91.0 | Ícones |
+| ESLint | 10.17.0 | Análise estática |
 
-```json
-{ "info": { "count": 826, "pages": 42, "next": "https://rickandmortyapi.com/api/character?page=2", "prev": null } }
-```
+As versões apresentadas correspondem às dependências registradas no projeto.
 
-- O botão **Próxima** só fica ativo quando `info.next` não é `null`; a página de destino é lida da própria URL em `info.next`.
-- O botão **Anterior** só fica ativo quando `info.prev` não é `null`; a página de destino é lida da URL em `info.prev`.
-- O indicador "Página X de Y" usa `info.pages`, e o total de resultados usa `info.count`.
-- Os filtros ativos são mantidos ao trocar de página.
+## 4. Requisitos de ambiente
 
-## Tecnologias utilizadas e versões
+Para instalar e executar a aplicação, são necessários:
 
-Versões instaladas e registradas no `package-lock.json`:
+| Requisito | Versão ou especificação |
+|---|---|
+| Node.js | 20.19+, 22.13+ ou 24+ |
+| npm | Compatível com a versão instalada do Node.js |
+| Git | Versão recente |
+| Navegador | Chrome, Firefox, Edge ou Safari atualizado |
+| Internet | Necessária para instalação e consumo da API |
 
-| Tecnologia                                   | Versão   | Uso no projeto                                   |
-| -------------------------------------------- | -------- | ------------------------------------------------ |
-| [React](https://react.dev)                   | 19.3.1   | Biblioteca de interface                          |
-| React DOM                                    | 19.3.1   | Renderização no navegador                        |
-| [TypeScript](https://www.typescriptlang.org) | 6.0.3    | Tipagem estática                                 |
-| [Vite](https://vite.dev)                     | 8.4.2    | Servidor de desenvolvimento e build              |
-| @vitejs/plugin-react                         | 6.3.1    | Integração do React com o Vite                   |
-| [Tailwind CSS](https://tailwindcss.com)      | 4.3.5    | Estilização                                      |
-| @tailwindcss/vite                            | 4.3.5    | Integração do Tailwind com o Vite                |
-| [React Router](https://reactrouter.com)      | 7.18.7   | Rotas e estado da URL                            |
-| [TanStack Query](https://tanstack.com/query) | 5.108.7  | Requisições, cache, novas tentativas e paginação |
-| [Lucide React](https://lucide.dev)           | 1.91.0   | Ícones                                           |
-| @fontsource-variable/bricolage-grotesque     | 5.3.2    | Fonte Bricolage Grotesque, servida localmente    |
-| ESLint                                       | 10.17.0  | Análise estática do código                       |
-| typescript-eslint                            | 8.75.0   | Regras de ESLint para TypeScript                 |
+**Recomendação:** utilizar Node.js 24 LTS ou uma versão LTS mais recente compatível com o projeto.
 
-## Requisitos de ambiente
+A compatibilidade do Node.js está definida no campo `engines` do arquivo `package.json`.
 
-| Requisito     | Versão                                                                                           |
-| ------------- | ------------------------------------------------------------------------------------------------ |
-| **Node.js**   | **24 LTS ou 26 LTS (recomendado)**. Também funciona com 22.13 ou superior. O mínimo técnico é 20.19, mas o Node 20 já não recebe atualizações. |
-| **npm**       | 10 ou superior (já vem junto com o Node.js)                                                      |
-| **Git**       | Qualquer versão recente, para clonar o repositório                                               |
-| **Navegador** | Chrome ou Edge 111+, Firefox 128+, Safari 16.4+                                                  |
-| **Internet**  | Obrigatória (veja [Necessidade de internet](#necessidade-de-internet))                           |
+## 5. Sistemas operacionais compatíveis
 
-Os limites de versão do Node.js vêm das dependências (Vite 8 e ESLint 10) e estão declarados no campo `engines` do `package.json`.
+A aplicação pode ser executada nos seguintes sistemas operacionais:
 
-## Sistemas operacionais compatíveis
+- Windows 10 e Windows 11 (64 bits).
+- macOS 13.5 ou superior, em processadores Intel e Apple Silicon.
+- Linux 64 bits, incluindo Ubuntu, Debian, Fedora e distribuições derivadas.
 
-A aplicação roda em qualquer sistema com suporte às versões de Node.js acima:
+Não existem dependências específicas de um único sistema operacional.
 
-- **Windows** 10 e 11 (64 bits), usando PowerShell, Prompt de Comando ou Git Bash;
-- **macOS** 13.5 (Ventura) ou superior, em Macs Intel ou Apple Silicon;
-- **Linux** 64 bits (x64 ou arm64), como Ubuntu 22.04+, Debian 12+, Fedora 39+ e derivados.
+## 6. Ferramentas necessárias
 
-Não há dependências nativas ou específicas de sistema operacional: os mesmos comandos funcionam nos três sistemas.
+Antes de executar o projeto, instale:
 
-## Pré-requisitos de instalação
+**Node.js e npm**
 
-1. **Node.js** (o npm é instalado junto):
-   - Baixe a versão **LTS** em <https://nodejs.org/pt> e instale com as opções padrão.
-   - Alternativa para quem gerencia várias versões: [nvm](https://github.com/nvm-sh/nvm) (macOS/Linux), [nvm-windows](https://github.com/coreybutler/nvm-windows) ou [fnm](https://github.com/Schniz/fnm).
-2. **Git**:
-   - Windows: <https://git-scm.com/download/win>
-   - macOS: `xcode-select --install` ou <https://git-scm.com/download/mac>
-   - Linux (Debian/Ubuntu): `sudo apt install git`
+Download: https://nodejs.org/pt
 
-Depois de instalar, **feche e abra o terminal** e confira as versões:
+O npm é instalado junto com o Node.js.
+
+**Git**
+
+Download: https://git-scm.com/downloads
+
+**Navegador**
+
+Recomenda-se utilizar uma versão atualizada do Google Chrome, Mozilla Firefox, Microsoft Edge ou Safari.
+
+Para verificar se as ferramentas estão instaladas, execute:
 
 ```bash
 node -v
-```
-
-```bash
 npm -v
-```
-
-```bash
 git --version
 ```
 
-O `node -v` deve mostrar `v22.13.0` ou superior (de preferência `v24.x` ou `v26.x`).
+## 7. Clonagem do repositório
 
-## Como clonar o repositório
-
-Substitua `SEU-USUARIO` pelo usuário do GitHub onde o repositório está publicado:
+Abra o terminal e execute:
 
 ```bash
-git clone https://github.com/SEU-USUARIO/dashboardRickAndMorty.git
+git clone https://github.com/marconi-prog/dashboardRickAndMorty.git
 ```
+
+Entre na pasta do projeto:
 
 ```bash
 cd dashboardRickAndMorty
 ```
 
-> Sem Git, também é possível baixar o ZIP pelo botão **Code → Download ZIP** do GitHub, extrair e abrir um terminal dentro da pasta extraída.
+## 8. Instalação das dependências
 
-## Como instalar as dependências
-
-Dentro da pasta do projeto:
+Com o terminal aberto dentro da pasta do projeto, execute:
 
 ```bash
 npm install
 ```
 
-O comando baixa as dependências listadas no `package.json` (cerca de 180 pacotes) para a pasta `node_modules`. Leva menos de um minuto em uma conexão comum.
+Esse comando instala todas as dependências necessárias para executar a aplicação, conforme definido no `package.json`.
 
-> Para instalar exatamente as versões registradas no `package-lock.json`, use `npm ci` no lugar de `npm install`.
+Como alternativa, para instalar exatamente as versões registradas no `package-lock.json`, utilize:
 
-## Como executar a aplicação
+```bash
+npm ci
+```
 
-### Modo de desenvolvimento
+É necessário possuir conexão com a internet durante esse processo.
+
+## 9. Inicialização da aplicação
+
+Após instalar as dependências, execute:
 
 ```bash
 npm run dev
 ```
 
-O terminal mostrará algo como:
+O Vite iniciará o servidor de desenvolvimento.
+
+A aplicação estará disponível no endereço:
 
 ```text
-  VITE v8.4.2  ready in 250 ms
-
-  ➜  Local:   http://localhost:5173/
+http://localhost:5173
 ```
 
-Abra **<http://localhost:5173>** no navegador. Para encerrar o servidor, pressione `Ctrl + C` no terminal.
+Para encerrar a execução, pressione `Ctrl + C` no terminal.
 
-### Versão de produção (opcional)
+### Build de produção
 
-Gera os arquivos otimizados na pasta `dist/` e os serve localmente:
+Para gerar os arquivos otimizados da aplicação, execute:
 
 ```bash
 npm run build
 ```
 
+Os arquivos serão gerados na pasta `dist/`.
+
+Para visualizar a versão de produção localmente:
+
 ```bash
 npm run preview
 ```
 
-Abra **<http://localhost:4173>** no navegador.
+O endereço padrão será:
 
-## Endereço e porta local
+```text
+http://localhost:4173
+```
 
-| Modo                              | Comando           | Endereço                  |
-| --------------------------------- | ----------------- | ------------------------- |
-| Desenvolvimento                   | `npm run dev`     | <http://localhost:5173>   |
-| Pré-visualização do build         | `npm run preview` | <http://localhost:4173>   |
+## 10. Endereço e porta local
 
-Rotas da aplicação:
+A aplicação utiliza as seguintes configurações:
 
-| Rota               | Tela                                    |
-| ------------------ | --------------------------------------- |
-| `/`                | Redireciona para `/personagens`         |
-| `/personagens`     | Lista de personagens                    |
-| `/personagens/:id` | Detalhe de um personagem                |
-| `/episodios`       | Lista de episódios                      |
-| `/episodios/:id`   | Detalhe de um episódio                  |
+| Ambiente | Endereço | Porta |
+|---|---|---|
+| Desenvolvimento | http://localhost:5173 | 5173 |
+| Pré-visualização | http://localhost:4173 | 4173 |
 
-Se a porta 5173 já estiver em uso, o Vite escolhe automaticamente a próxima livre (5174, 5175…) e mostra o endereço correto no terminal.
+Essas configurações estão definidas no arquivo `vite.config.ts`.
 
-## API utilizada
+Caso a porta 5173 esteja ocupada, o Vite poderá utilizar automaticamente outra porta disponível, informando o endereço correto no terminal.
 
-**The Rick and Morty API**: <https://rickandmortyapi.com>
+### Rotas disponíveis
 
-- Documentação: <https://rickandmortyapi.com/documentation>
-- URL base: `https://rickandmortyapi.com/api`
-- API REST pública e gratuita: **não exige cadastro, chave de acesso nem variáveis de ambiente**.
-- Aceita requisições diretas do navegador (CORS liberado), por isso o projeto não precisa de backend.
-- A URL base está definida em `src/lib/http.ts`.
+| Rota | Descrição |
+|---|---|
+| `/` | Redirecionamento para personagens |
+| `/personagens` | Listagem de personagens |
+| `/personagens/:id` | Detalhes do personagem |
+| `/episodios` | Listagem de episódios |
+| `/episodios/:id` | Detalhes do episódio |
 
-## Endpoints consumidos
+## 11. API utilizada
 
-Todos são requisições `GET`:
+O projeto utiliza a **The Rick and Morty API**, uma API REST pública e gratuita.
 
-| Endpoint                                                          | Onde é usado                                             |
-| ----------------------------------------------------------------- | -------------------------------------------------------- |
-| `/character?page={n}&name={nome}&status={status}&species={espécie}&gender={gênero}` | Lista de personagens com busca, filtros e paginação |
-| `/character/{id}`                                                 | Detalhe de um personagem                                 |
-| `/character/{id1},{id2},...`                                      | Elenco de um episódio (uma única requisição)             |
-| `/episode?page={n}&name={nome}&episode={código}`                  | Lista de episódios com busca, filtro por código e paginação |
-| `/episode/{id}`                                                   | Detalhe de um episódio                                   |
-| `/episode/{id1},{id2},...`                                        | Episódios em que um personagem aparece (uma única requisição) |
-| `/character/avatar/{id}.jpeg`                                     | Imagens dos personagens (URL fornecida no campo `image`) |
+- Site oficial: https://rickandmortyapi.com
+- Documentação: https://rickandmortyapi.com/documentation
+- URL base: https://rickandmortyapi.com/api
 
-Valores aceitos pelos filtros:
+A API não exige cadastro, autenticação ou chave de acesso.
 
-| Parâmetro | Valores                                                                                                  |
-| --------- | -------------------------------------------------------------------------------------------------------- |
-| `status`  | `Alive`, `Dead`, `unknown`                                                                               |
-| `gender`  | `Female`, `Male`, `Genderless`, `unknown`                                                                |
-| `species` | `Human`, `Alien`, `Humanoid`, `Animal`, `Robot`, `Mythological Creature`, `Cronenberg`, `Poopybutthole`, `Disease`, `unknown` |
-| `episode` | Código completo ou parcial: `S01E01`, `S02`, `E05`                                                       |
+As requisições são realizadas diretamente pelo navegador, sem necessidade de um servidor backend próprio.
 
-Quando uma busca não encontra nada, a API responde com **HTTP 404** (`"There is nothing here"`). A aplicação trata essa resposta como "nenhum resultado", e não como erro.
+## 12. Endpoints consumidos
 
-## Necessidade de internet
+Os principais endpoints utilizados são:
 
-**Sim, é necessária conexão com a internet:**
+| Endpoint | Finalidade |
+|---|---|
+| `/character` | Listagem de personagens |
+| `/character/{id}` | Detalhes de um personagem |
+| `/character/{id1},{id2}` | Consulta de múltiplos personagens |
+| `/episode` | Listagem de episódios |
+| `/episode/{id}` | Detalhes de um episódio |
+| `/episode/{id1},{id2}` | Consulta de múltiplos episódios |
 
-1. na instalação (`npm install`), para baixar as dependências do registro do npm;
-2. durante o uso, porque todos os personagens, episódios e imagens são carregados em tempo real de `https://rickandmortyapi.com`.
+As requisições utilizam o método HTTP `GET`.
 
-Sem conexão, a aplicação abre, mas exibe a mensagem de erro com o botão **Tentar novamente**. A fonte tipográfica é servida pelo próprio projeto e não depende de serviços externos.
+Os filtros e parâmetros de paginação são enviados diretamente à API.
 
-## Instruções completas para executar em outro computador
+## 13. Necessidade de conexão com a internet
 
-Passo a passo a partir de um computador sem nada instalado:
+**Sim. A aplicação necessita de conexão com a internet.**
 
-1. **Instale o Node.js LTS** em <https://nodejs.org/pt> (o npm vem junto).
-2. **Instale o Git** em <https://git-scm.com/downloads>.
-3. **Abra um terminal novo** (PowerShell ou Prompt de Comando no Windows; Terminal no macOS e Linux) e confirme as instalações:
+A conexão é necessária em dois momentos:
 
-   ```bash
-   node -v
-   ```
+1. **Instalação:** para baixar as dependências do projeto utilizando npm.
+2. **Execução:** para consultar personagens, episódios e imagens disponibilizados pela Rick and Morty API.
 
-   ```bash
-   git --version
-   ```
+Sem conexão com a internet, a aplicação poderá ser inicializada localmente, mas não conseguirá carregar os dados externos.
 
-4. **Escolha uma pasta** para o projeto (por exemplo, a pasta de documentos) e clone o repositório:
+Caso a API esteja indisponível, a aplicação apresentará uma mensagem de erro e permitirá tentar novamente.
 
-   ```bash
-   git clone https://github.com/SEU-USUARIO/dashboardRickAndMorty.git
-   ```
+## 14. Execução em outro computador
 
-5. **Entre na pasta** do projeto:
+Para executar o projeto em outro computador, siga os procedimentos:
 
-   ```bash
-   cd dashboardRickAndMorty
-   ```
+1. Instale o Node.js em https://nodejs.org/pt.
+2. Instale o Git em https://git-scm.com/downloads.
+3. Abra o terminal.
+4. Clone o repositório:
 
-6. **Instale as dependências** (precisa de internet):
+```bash
+git clone https://github.com/marconi-prog/dashboardRickAndMorty.git
+```
 
-   ```bash
-   npm install
-   ```
+5. Acesse a pasta:
 
-7. **Inicie a aplicação**:
+```bash
+cd dashboardRickAndMorty
+```
 
-   ```bash
-   npm run dev
-   ```
+6. Instale as dependências:
 
-8. **Abra o navegador** em <http://localhost:5173>. A tela de personagens aparece com os dados carregados da API.
-9. Para **encerrar**, volte ao terminal e pressione `Ctrl + C`.
+```bash
+npm install
+```
 
-Nenhuma configuração adicional é necessária: não há arquivo `.env`, chave de API, banco de dados ou backend.
+7. Inicialize a aplicação:
 
-## Scripts disponíveis
+```bash
+npm run dev
+```
 
-| Comando             | O que faz                                                        |
-| ------------------- | ---------------------------------------------------------------- |
-| `npm run dev`       | Inicia o servidor de desenvolvimento em <http://localhost:5173>  |
-| `npm run build`     | Verifica os tipos (TypeScript) e gera o build de produção em `dist/` |
-| `npm run preview`   | Serve o conteúdo de `dist/` em <http://localhost:4173>           |
-| `npm run typecheck` | Executa somente a verificação de tipos do TypeScript             |
-| `npm run lint`      | Executa o ESLint em todo o código                                |
+8. Acesse o endereço:
 
-## Estrutura do projeto
+```text
+http://localhost:5173
+```
+
+Não é necessário configurar banco de dados, backend, arquivo `.env` ou chave de autenticação da API.
+
+## 15. Scripts disponíveis
+
+O projeto disponibiliza os seguintes comandos:
+
+| Comando | Descrição |
+|---|---|
+| `npm run dev` | Inicializa o servidor de desenvolvimento |
+| `npm run build` | Verifica os tipos e gera o build de produção |
+| `npm run preview` | Executa a pré-visualização do build |
+| `npm run typecheck` | Executa a verificação de tipos |
+| `npm run lint` | Executa a análise estática com ESLint |
+
+## 16. Estrutura do projeto
 
 ```text
 dashboardRickAndMorty/
 ├── public/
-│   └── portal.svg               # Ícone da aba do navegador
+├── docs/
+│   └── screenshots/
 ├── src/
 │   ├── components/
-│   │   ├── characters/          # Card, grade, filtros, status e episódios do personagem
-│   │   ├── episodes/            # Linha, lista, filtros e código do episódio
-│   │   ├── layout/              # Barra lateral, cabeçalho móvel, marca e cabeçalho de página
-│   │   └── ui/                  # Componentes genéricos: botões, campos, paginação, estados
-│   ├── hooks/                   # Consultas (TanStack Query), filtros na URL, debounce
-│   ├── layouts/                 # Layout base com navegação
-│   ├── lib/                     # Cliente HTTP, cache, paginação, datas e rótulos
-│   ├── pages/                   # Telas: listas, detalhes, 404 e erro
-│   ├── routes/                  # Definição das rotas
-│   ├── services/                # Comunicação com a API (personagens e episódios)
-│   ├── styles/                  # Tailwind e tokens visuais (cores, fontes, animações)
-│   ├── types/                   # Tipos TypeScript das respostas da API
-│   ├── App.tsx                  # Provedores (TanStack Query e React Router)
-│   └── main.tsx                 # Ponto de entrada
+│   │   ├── characters/
+│   │   ├── episodes/
+│   │   ├── layout/
+│   │   └── ui/
+│   ├── hooks/
+│   ├── layouts/
+│   ├── lib/
+│   ├── pages/
+│   ├── routes/
+│   ├── services/
+│   ├── styles/
+│   ├── types/
+│   ├── App.tsx
+│   └── main.tsx
 ├── index.html
 ├── package.json
 ├── package-lock.json
-├── tsconfig.json / tsconfig.app.json / tsconfig.node.json
 ├── vite.config.ts
-├── eslint.config.js
-├── LICENSE
-└── README.md
+├── tsconfig.json
+└── eslint.config.js
 ```
 
-Separação de responsabilidades:
-
-- **`services/`** sabe apenas *como* falar com a API (URLs, parâmetros, formato das respostas).
-- **`hooks/`** decide *quando* buscar: chaves de cache, paginação, filtros lidos da URL.
-- **`components/`** e **`pages/`** apenas exibem dados e repassam ações do usuário.
-- **`types/`** concentra os contratos da API, compartilhados por todas as camadas.
-
-## Solução de problemas
+## 17. Solução de problemas
 
 | Problema | Solução |
-| -------- | ------- |
-| `node` ou `npm` "não é reconhecido como um comando" | Reinstale o Node.js e abra um **terminal novo** depois da instalação. |
-| No PowerShell: "a execução de scripts foi desabilitada neste sistema" | Use o **Prompt de Comando** (cmd), ou execute uma vez `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` no PowerShell. |
-| Aviso `EBADENGINE` ou erro de sintaxe ao rodar `npm run dev` | A versão do Node.js é antiga. Instale o Node.js 24 ou 26 LTS. |
-| A porta 5173 já está em uso | O Vite usa a próxima porta livre; abra o endereço mostrado no terminal. |
-| A página mostra "Não houve resposta da Rick and Morty API" | Verifique a internet. A API também limita requisições muito seguidas: aguarde alguns segundos e clique em **Tentar novamente**. |
-| Erros estranhos após atualizar dependências | Apague a pasta `node_modules` e rode `npm install` novamente. |
+|---|---|
+| Node.js não encontrado | Instale o Node.js e reinicie o terminal. |
+| npm não reconhecido | Verifique a instalação do Node.js e o PATH. |
+| Erro de dependências | Execute `npm install` novamente. |
+| Porta 5173 ocupada | Utilize o endereço alternativo informado pelo Vite. |
+| API indisponível | Verifique a conexão com a internet e tente novamente. |
+| Página sem dados | Confira a disponibilidade da API externa. |
 
-## Limitações conhecidas
+## 18. Limitações conhecidas
 
-- **Dependência da API externa**: se `rickandmortyapi.com` estiver fora do ar, a aplicação mostra o estado de erro até o serviço voltar.
-- **Limite de requisições da API**: muitas requisições em sequência recebem HTTP 429 por alguns segundos. A aplicação repete automaticamente, mas em casos extremos o estado de erro pode aparecer; basta tentar novamente.
-- **Filtro de espécie por trecho**: a API compara a espécie por trecho do texto. Filtrar por "Humano" (`Human`) também traz humanoides (`Humanoid`). A interface avisa quando isso acontece.
-- **Textos da API em inglês**: nomes de personagens, episódios e locais são exibidos como a API os fornece. Status, gênero, espécie e datas são traduzidos para português.
-- **Hospedagem estática**: para publicar o build em um servidor, é preciso configurá-lo para devolver `index.html` em qualquer rota (comportamento padrão de SPAs). Os comandos `npm run dev` e `npm run preview` já fazem isso.
+- A aplicação depende da disponibilidade da API externa.
+- Não possui backend próprio.
+- Não possui banco de dados local.
+- Os dados são carregados por requisições HTTP.
+- A utilização das funcionalidades de consulta depende de conexão com a internet.
+- A API pode apresentar limitações temporárias de requisições.
 
-## Licença
+## 19. Licença
 
-Distribuído sob a licença MIT. Consulte o arquivo [LICENSE](./LICENSE).
+Este projeto está disponibilizado sob a licença MIT.
 
-Rick and Morty é uma marca de seus respectivos proprietários. Este é um projeto acadêmico, sem fins comerciais, que utiliza dados públicos da The Rick and Morty API.
-# dashboardRickAndMorty
+Consulte o arquivo [LICENSE](./LICENSE) para obter mais informações.
+
+Rick and Morty é uma propriedade de seus respectivos detentores de direitos autorais. Este projeto possui finalidade acadêmica e utiliza informações disponibilizadas publicamente pela The Rick and Morty API.
